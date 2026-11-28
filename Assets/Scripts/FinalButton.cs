@@ -18,6 +18,9 @@ public class FinalButton : MonoBehaviour
 
     bool activated = false;
 
+    // a ObjectiveArrow usa para saber qual scanner ainda falta
+    public bool Activated => activated;
+
     void Start()
     {
         if (GameSaveManager.HasSave())

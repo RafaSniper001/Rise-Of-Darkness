@@ -49,6 +49,7 @@
   <ItemGroup>
     <Compile Include="Assets\Scripts\EndScreenController.cs" />
     <Compile Include="Assets\Scripts\TrapDamage.cs" />
+    <Compile Include="Assets\Scripts\ObjectiveArrow.cs" />
     <Compile Include="Assets\Scripts\CoffinVictory.cs" />
     <Compile Include="Assets\Scripts\HealthPickup.cs" />
     <Compile Include="Assets\Scripts\EnemtStatus.cs" />

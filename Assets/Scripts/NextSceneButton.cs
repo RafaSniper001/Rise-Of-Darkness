@@ -13,6 +13,8 @@ public class NextSceneButton : MonoBehaviour
 
     bool activated = false;
 
+    public bool Activated => activated;
+
     private void OnTriggerExit(Collider collision)
     {
         if (collision.GetComponentInParent<Sword>() == null)
