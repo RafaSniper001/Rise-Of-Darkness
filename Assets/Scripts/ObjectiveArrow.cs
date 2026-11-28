@@ -127,7 +127,13 @@ public class ObjectiveArrow : MonoBehaviour
         if (target == null)
             return;
 
-        targetPoint = TopOf(target);
+        // na nave, mira no gatilho da cabine (onde o jogador precisa encostar), não no topo do casco
+        SphereCollider cockpit = target.GetComponent<ShipVictory>() != null
+            ? target.GetComponent<SphereCollider>()
+            : null;
+        targetPoint = cockpit != null
+            ? cockpit.bounds.center + Vector3.up * 2f
+            : TopOf(target);
         CreateLabel();
         if (label != null)
             label.text = text;
@@ -216,10 +222,9 @@ public class ObjectiveArrow : MonoBehaviour
         // em cima a margem é maior: a seta e o texto não cobrem a barra do boss
         float up = center.y - TopMargin * scale;
 
+        // alvo à frente: a seta aponta sempre para baixo, mesmo que ele esteja alto na tela
         bool visible = screen.z > 0f &&
-            Mathf.Abs(screen.x - center.x) <= half.x &&
-            screen.y - center.y <= up &&
-            center.y - screen.y <= half.y;
+            Mathf.Abs(screen.x - center.x) <= half.x;
 
         Vector2 position;
         Vector2 direction;
@@ -228,6 +233,7 @@ public class ObjectiveArrow : MonoBehaviour
         {
             direction = Vector2.down;
             position = (Vector2)screen + Vector2.up * (ArrowSize * 0.5f + pulse * 10f) * scale;
+            position.y = Mathf.Clamp(position.y, center.y - half.y, center.y + up);
         }
         else
         {
