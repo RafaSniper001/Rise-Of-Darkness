@@ -11,7 +11,8 @@ public class ObjectiveArrow : MonoBehaviour
     const float CheckInterval = 0.25f;
     const float ArrowSize = 96f;
     const float EdgeMargin = 110f;
-    const float TopMargin = 260f; // abaixo da barra de vida do boss
+    const float TopMargin = 130f;
+    const float BossTopMargin = 260f; // abaixo da barra de vida do boss
 
     static readonly Color GlowColor = new Color(0.25f, 0.75f, 1f);
     static readonly Color LabelColor = new Color(0.82f, 0.92f, 1f);
@@ -23,6 +24,9 @@ public class ObjectiveArrow : MonoBehaviour
 
     Transform target;
     Vector3 targetPoint;
+    Vector3 targetBase;
+    InGameHUD hud;
+    float side = 1f;
     float nextCheck;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -131,16 +135,20 @@ public class ObjectiveArrow : MonoBehaviour
         SphereCollider cockpit = target.GetComponent<ShipVictory>() != null
             ? target.GetComponent<SphereCollider>()
             : null;
+        Bounds bounds = cockpit != null ? cockpit.bounds : BoundsOf(target);
         targetPoint = cockpit != null
-            ? cockpit.bounds.center + Vector3.up * 2f
-            : TopOf(target);
+            ? bounds.center + Vector3.up * 2f
+            : new Vector3(bounds.center.x, bounds.max.y + 0.6f, bounds.center.z);
+        targetBase = cockpit != null
+            ? bounds.center + Vector3.down * 2f
+            : new Vector3(bounds.center.x, bounds.min.y - 0.2f, bounds.center.z);
         CreateLabel();
         if (label != null)
             label.text = text;
     }
 
-    // ponto logo acima do alvo (do que aparece na tela ou, sem malha, do colisor)
-    static Vector3 TopOf(Transform t)
+    // tamanho do alvo (do que aparece na tela ou, sem malha, do colisor)
+    static Bounds BoundsOf(Transform t)
     {
         Bounds? bounds = null;
 
@@ -163,19 +171,18 @@ public class ObjectiveArrow : MonoBehaviour
         {
             Collider col = t.GetComponentInChildren<Collider>();
             if (col == null)
-                return t.position + Vector3.up;
+                return new Bounds(t.position, Vector3.one);
 
             bounds = col.bounds;
         }
 
-        Bounds result = bounds.Value;
-        return new Vector3(result.center.x, result.max.y + 0.6f, result.center.z);
+        return bounds.Value;
     }
 
     // o texto usa a mesma fonte do HUD (a das vidas)
     void CreateLabel()
     {
-        InGameHUD hud = FindFirstObjectByType<InGameHUD>();
+        hud = FindFirstObjectByType<InGameHUD>();
         TMP_FontAsset font = hud != null && hud.livesText != null ? hud.livesText.font : null;
 
         if (label == null)
@@ -219,40 +226,82 @@ public class ObjectiveArrow : MonoBehaviour
         Vector2 center = new Vector2(Screen.width, Screen.height) * 0.5f;
         Vector2 half = center - new Vector2(margin, margin);
 
-        // em cima a margem é maior: a seta e o texto não cobrem a barra do boss
-        float up = center.y - TopMargin * scale;
+        bool bossBar = hud != null && hud.enemyHealthSlider != null &&
+            hud.enemyHealthSlider.gameObject.activeInHierarchy;
 
-        // alvo aparecendo na tela: a seta aponta para baixo, em cima dele, mesmo que esteja alto.
-        // Fora da tela (acima, abaixo ou dos lados): vai para a borda e aponta na direção dele
+        // limite de cima das setas na borda (distância do centro)
+        float up = center.y - (bossBar ? BossTopMargin : TopMargin) * scale;
+
         bool visible = screen.z > 0f &&
             Mathf.Abs(screen.x - center.x) <= half.x &&
             screen.y >= 0f && screen.y <= Screen.height;
+
+        // lado do alvo olhando só a direção horizontal da câmera: não muda ao inclinar a câmera
+        Vector3 flat = Quaternion.Inverse(Quaternion.Euler(0f, cam.transform.eulerAngles.y, 0f)) *
+            (targetPoint - cam.transform.position);
 
         Vector2 position;
         Vector2 direction;
 
         if (visible)
         {
-            direction = Vector2.down;
-            position = (Vector2)screen + Vector2.up * (ArrowSize * 0.5f + pulse * 10f) * scale;
-            position.y = Mathf.Clamp(position.y, center.y - half.y, center.y + up);
+            // em cima do alvo, apontando para baixo; se não couber (alvo no alto da tela),
+            // vai para baixo dele apontando para cima: nunca aponta para longe do alvo
+            float room = Screen.height - (bossBar ? 110f : 0f) * scale;
+            float offset = (ArrowSize * 0.5f + pulse * 10f) * scale;
+
+            if (screen.y + 150f * scale <= room)
+            {
+                direction = Vector2.down;
+                position = (Vector2)screen + Vector2.up * offset;
+            }
+            else
+            {
+                direction = Vector2.up;
+                position = (Vector2)cam.WorldToScreenPoint(targetBase) + Vector2.down * offset;
+                position.y = Mathf.Clamp(position.y, center.y - half.y, center.y + up);
+            }
+        }
+        else if (flat.z < 0f)
+        {
+            // atrás: seta de lado, mostrando para onde virar (de frente para trás, mantém o lado)
+            if (Mathf.Abs(flat.x) > 0.25f * Mathf.Abs(flat.z))
+                side = Mathf.Sign(flat.x);
+
+            direction = new Vector2(side, 0f);
+            position = center + direction * (half.x + pulse * 10f * scale) +
+                Vector2.up * (Screen.height * 0.12f);
         }
         else
         {
-            // direção no plano da câmera: continua certa com o alvo atrás do jogador
-            Vector3 local = cam.transform.InverseTransformPoint(targetPoint);
-            direction = new Vector2(local.x, local.y);
+            // à frente, fora da tela: aponta na direção em que ele está (cima, baixo ou lado)
+            if (screen.z > 0f)
+            {
+                direction = (Vector2)screen - center;
+            }
+            else
+            {
+                Vector3 local = cam.transform.InverseTransformPoint(targetPoint);
+                direction = new Vector2(local.x, local.y);
+            }
 
-            if (screen.z <= 0f && Mathf.Abs(direction.x) < 0.5f)
-                direction = Vector2.down;
+            if (screen.z > 0f && Mathf.Abs(screen.x - center.x) <= half.x)
+            {
+                // saiu só por cima ou por baixo: fica na borda, na mesma coluna do alvo
+                direction = new Vector2(0f, Mathf.Sign(direction.y));
+                position = new Vector2(screen.x,
+                    center.y + direction.y * ((direction.y > 0f ? up : half.y) + pulse * 10f * scale));
+            }
+            else
+            {
+                direction.Normalize();
 
-            direction.Normalize();
+                float reach = Mathf.Min(
+                    half.x / Mathf.Max(Mathf.Abs(direction.x), 0.001f),
+                    (direction.y > 0f ? up : half.y) / Mathf.Max(Mathf.Abs(direction.y), 0.001f));
 
-            float reach = Mathf.Min(
-                half.x / Mathf.Max(Mathf.Abs(direction.x), 0.001f),
-                (direction.y > 0f ? up : half.y) / Mathf.Max(Mathf.Abs(direction.y), 0.001f));
-
-            position = center + direction * (reach + pulse * 10f * scale);
+                position = center + direction * (reach + pulse * 10f * scale);
+            }
         }
 
         arrow.position = position;
