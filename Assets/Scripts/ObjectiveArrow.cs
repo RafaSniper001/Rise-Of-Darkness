@@ -222,9 +222,11 @@ public class ObjectiveArrow : MonoBehaviour
         // em cima a margem é maior: a seta e o texto não cobrem a barra do boss
         float up = center.y - TopMargin * scale;
 
-        // alvo à frente: a seta aponta sempre para baixo, mesmo que ele esteja alto na tela
+        // alvo aparecendo na tela: a seta aponta para baixo, em cima dele, mesmo que esteja alto.
+        // Fora da tela (acima, abaixo ou dos lados): vai para a borda e aponta na direção dele
         bool visible = screen.z > 0f &&
-            Mathf.Abs(screen.x - center.x) <= half.x;
+            Mathf.Abs(screen.x - center.x) <= half.x &&
+            screen.y >= 0f && screen.y <= Screen.height;
 
         Vector2 position;
         Vector2 direction;
