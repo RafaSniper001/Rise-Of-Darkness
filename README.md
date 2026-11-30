@@ -5,7 +5,7 @@ Jogo de ação em terceira pessoa feito na Unity (6000.3.3f1, URP) para a discip
 **Autores:** Mateus Artur Santos; Rafael Araújo Nascimento
 
 O documento de design completo está em
-[`GDD - Rise of Darkness - Atualizado v2 - Entrga Final - Jogos 1.docx`](GDD%20-%20Rise%20of%20Darkness%20-%20Atualizado%20v2%20-%20Entrga%20Final%20-%20Jogos%201.docx).
+[`GDD - Rise of Darkness - Etapa 3.docx`](GDD%20-%20Rise%20of%20Darkness%20-%20Etapa%203.docx).
 
 ## Trailer e download
 
