@@ -19,6 +19,7 @@ public class PlayerHealth : MonoBehaviour
 
     bool isDead = false;
     bool isInvulnerable = false;
+    PlayerMovement movement;
 
     static int deathCount = 0;
 
@@ -26,6 +27,10 @@ public class PlayerHealth : MonoBehaviour
     {
         audioSource = GetComponent<AudioSource>();
         rb = GetComponent<Rigidbody>();
+        movement = GetComponent<PlayerMovement>();
+
+        // guarda o estado 4 vezes por segundo, em vez de todo quadro
+        InvokeRepeating(nameof(SaveState), 0.25f, 0.25f);
 
         if (GameSaveManager.ShouldLoadSavedGame &&
             GameSaveManager.HasSave())
@@ -82,10 +87,6 @@ public class PlayerHealth : MonoBehaviour
             );
     }
 
-    void LateUpdate()
-    {
-        SaveState();
-    }
 
     void OnDestroy()
     {
@@ -100,15 +101,12 @@ public class PlayerHealth : MonoBehaviour
         if (isDead)
             return;
 
-        PlayerMovement playerMovement =
-            GetComponent<PlayerMovement>();
-
-        if (playerMovement == null)
+        if (movement == null)
             return;
 
         GameManager.instance.SavePlayerState(
             currentHealth,
-            playerMovement.currentStamina,
+            movement.currentStamina,
             GetLivesRemaining()
         );
     }

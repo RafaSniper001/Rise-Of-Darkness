@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -44,15 +45,17 @@ public class Destructible : MonoBehaviour
         }
     }
 
-    void Update()
+    // treme só enquanto levou um golpe (corrotina, sem Update em cada objeto)
+    IEnumerator Shake()
     {
-        if (visual == null || shake <= 0f)
-            return;
-
-        shake -= Time.deltaTime;
-        visual.localPosition = shake > 0f
-            ? visualPosition + Random.insideUnitSphere * shakeAmount / transform.lossyScale.x
-            : visualPosition;
+        while (shake > 0f)
+        {
+            yield return null;
+            shake -= Time.deltaTime;
+            visual.localPosition = shake > 0f
+                ? visualPosition + Random.insideUnitSphere * shakeAmount / transform.lossyScale.x
+                : visualPosition;
+        }
     }
 
     public void TakeHit(float damage)
@@ -61,10 +64,13 @@ public class Destructible : MonoBehaviour
             return;
 
         health -= damage;
+        bool shaking = shake > 0f;
         shake = shakeTime;
 
         if (health <= 0f)
             Break();
+        else if (!shaking && visual != null)
+            StartCoroutine(Shake());
     }
 
     void Break()
@@ -137,31 +143,53 @@ public class Destructible : MonoBehaviour
 
         for (int i = 0; i < debrisCount; i++)
         {
-            var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            piece.name = "Pedaço";
-            piece.transform.position = bounds.center + Vector3.Scale(Random.insideUnitSphere * 0.4f, bounds.size);
-            piece.transform.rotation = Random.rotation;
+            Vector3 position = bounds.center + Vector3.Scale(Random.insideUnitSphere * 0.4f, bounds.size);
+            GameObject piece = Pool.Get("pedaço", CreatePiece, position, Random.rotation);
             piece.transform.localScale = Vector3.one * size * Random.Range(0.5f, 1f);
 
             if (material != null)
                 piece.GetComponent<Renderer>().sharedMaterial = material;
 
-            var body = piece.AddComponent<Rigidbody>();
-            body.mass = 0.2f;
+            var body = piece.GetComponent<Rigidbody>();
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
             Vector3 push = (piece.transform.position - bounds.center).normalized + Vector3.up;
             body.AddForce(push * Random.Range(3f, 6f), ForceMode.VelocityChange);
             body.AddTorque(Random.insideUnitSphere * 10f, ForceMode.VelocityChange);
 
-            // não empurra o player nem os inimigos
-            piece.layer = 2; // Ignore Raycast
-            piece.AddComponent<Debris>().lifetime = debrisLifetime;
+            piece.GetComponent<Debris>().Begin(debrisLifetime);
         }
+    }
+
+    static GameObject CreatePiece()
+    {
+        var piece = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        piece.name = "Pedaço";
+        // não empurra o player nem os inimigos
+        piece.layer = 2; // Ignore Raycast
+        piece.AddComponent<Rigidbody>().mass = 0.2f;
+        piece.AddComponent<Debris>();
+        return piece;
     }
 
     void SpawnExplosionEffect(Vector3 center)
     {
+        GameObject go = Pool.Get("explosão", CreateExplosion, center, Quaternion.identity);
+
+        if (explosionMaterial != null)
+            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = explosionMaterial;
+
+        var light = go.GetComponent<Light>();
+        light.range = explosionRadius * 2f;
+        go.GetComponent<FadeLight>().Begin(30f);
+
+        go.GetComponent<ParticleSystem>().Play();
+    }
+
+    // montada uma vez; depois é reaproveitada
+    static GameObject CreateExplosion()
+    {
         var go = new GameObject("Explosão");
-        go.transform.position = center;
 
         var ps = go.AddComponent<ParticleSystem>();
         ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -173,7 +201,7 @@ public class Destructible : MonoBehaviour
         main.startSize = new ParticleSystem.MinMaxCurve(0.3f, 1.2f);
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.8f, 0.3f), new Color(1f, 0.35f, 0.05f));
         main.gravityModifier = 0.5f;
-        main.stopAction = ParticleSystemStopAction.Destroy;
+        main.stopAction = ParticleSystemStopAction.Callback;
         var emission = ps.emission;
         emission.rateOverTime = 0f;
         emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 60) });
@@ -183,17 +211,14 @@ public class Destructible : MonoBehaviour
         var size = ps.sizeOverLifetime;
         size.enabled = true;
         size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 1f, 1f, 0f));
-        if (explosionMaterial != null)
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = explosionMaterial;
-        ps.Play();
 
         // clarão
         var light = go.AddComponent<Light>();
         light.type = LightType.Point;
         light.color = new Color(1f, 0.6f, 0.25f);
-        light.range = explosionRadius * 2f;
-        light.intensity = 30f;
         go.AddComponent<FadeLight>();
+        go.AddComponent<ReturnWhenStopped>();
+        return go;
     }
 
     Bounds WorldBounds()
@@ -216,8 +241,10 @@ public class Debris : MonoBehaviour
     float age = 0f;
     Vector3 startScale;
 
-    void Start()
+    public void Begin(float time)
     {
+        lifetime = time;
+        age = 0f;
         startScale = transform.localScale;
     }
 
@@ -228,7 +255,7 @@ public class Debris : MonoBehaviour
         transform.localScale = startScale * (1f - shrink);
 
         if (age >= lifetime)
-            Destroy(gameObject);
+            Pool.Release(gameObject);
     }
 }
 
@@ -240,15 +267,22 @@ public class FadeLight : MonoBehaviour
     float startIntensity;
     float age = 0f;
 
-    void Start()
+    public void Begin(float intensity)
     {
         lightSource = GetComponent<Light>();
-        startIntensity = lightSource.intensity;
+        startIntensity = intensity;
+        lightSource.intensity = intensity;
+        age = 0f;
+        enabled = true;
     }
 
     void Update()
     {
         age += Time.deltaTime;
         lightSource.intensity = startIntensity * Mathf.Clamp01(1f - age / duration);
+
+        // apagou: não precisa mais de Update
+        if (age >= duration)
+            enabled = false;
     }
 }

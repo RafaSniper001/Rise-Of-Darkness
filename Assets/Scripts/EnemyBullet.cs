@@ -1,6 +1,7 @@
 using UnityEngine;
 
-// controla o projétil disparado pelo inimigo
+// controla o projétil disparado pelo inimigo.
+// Vem do Pool (Object Pooling) e anda pela física (Rigidbody), sem Update
 public class EnemyBullet : MonoBehaviour
 {
     // velocidade do projétil
@@ -13,30 +14,40 @@ public class EnemyBullet : MonoBehaviour
     public float lifeTime = 5f;
 
     float baseDamage;
+    float baseSpeed;
+    Rigidbody body;
 
     void Awake()
     {
         baseDamage = damage;
-        ApplyDifficulty(GameSettings.difficultyMultiplier);
+        baseSpeed = speed;
+        body = GetComponent<Rigidbody>();
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
     }
 
+    // cada vez que sai do Pool
     void OnEnable()
     {
         GameSettings.OnDifficultyChanged += ApplyDifficulty;
+        ApplyDifficulty(GameSettings.difficultyMultiplier);
+
+        body.angularVelocity = Vector3.zero;
+        Launch(baseSpeed);
+
+        Invoke(nameof(Expire), lifeTime);
     }
 
     void OnDisable()
     {
         GameSettings.OnDifficultyChanged -= ApplyDifficulty;
+        CancelInvoke();
     }
 
-    // executa quando o objeto nasce
-    void Start()
+    // a armadilha usa uma velocidade própria
+    public void Launch(float newSpeed)
     {
-        ApplyDifficulty(GameSettings.difficultyMultiplier);
-
-        // destrói o projétil após alguns segundos
-        Destroy(gameObject, lifeTime);
+        speed = newSpeed;
+        body.linearVelocity = transform.forward * speed;
     }
 
     void ApplyDifficulty(float multiplier)
@@ -44,19 +55,18 @@ public class EnemyBullet : MonoBehaviour
         damage = baseDamage * multiplier;
     }
 
-    // executa todo frame
-    void Update()
+    void Expire()
     {
-        // move o tiro para frente continuamente
-        transform.position +=
-            transform.forward *
-            speed *
-            Time.deltaTime;
+        Pool.Release(gameObject);
     }
 
     // executa quando colide com algo
     void OnCollisionEnter(Collision collision)
     {
+        // já voltou para o Pool neste passo da física
+        if (!gameObject.activeSelf)
+            return;
+
         // tenta pegar o script de vida do player
         PlayerHealth playerHealth =
             collision.gameObject.GetComponent<PlayerHealth>();
@@ -75,7 +85,7 @@ public class EnemyBullet : MonoBehaviour
         if (destructible != null)
             destructible.TakeHit(damage);
 
-        // destrói o tiro ao colidir
-        Destroy(gameObject);
+        // devolve o tiro ao Pool
+        Pool.Release(gameObject);
     }
 }

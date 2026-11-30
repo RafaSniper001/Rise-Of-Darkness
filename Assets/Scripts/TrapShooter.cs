@@ -41,8 +41,8 @@ public class TrapShooter : MonoBehaviour
     // cria e configura a bala
     void Shoot()
     {
-        // instancia a bala na posição do firePoint
-        GameObject bullet = Instantiate(
+        // pega uma bala do Pool na posição do firePoint
+        GameObject bullet = Pool.Get(
             bulletPrefab,
             firePoint.position,
             firePoint.rotation
@@ -59,7 +59,7 @@ public class TrapShooter : MonoBehaviour
             enemyBullet.damage = trapDamage;
 
             // altera velocidade da bala
-            enemyBullet.speed = bulletSpeed;
+            enemyBullet.Launch(bulletSpeed);
         }
     }
 }

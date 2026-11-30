@@ -24,17 +24,24 @@ public class AudioSettings : MonoBehaviour
         if (clip == null)
             return;
 
-        GameObject go = new GameObject("Som " + clip.name);
-        go.transform.position = position;
+        GameObject go = Pool.Get("som", CreateSound, position, Quaternion.identity);
 
-        AudioSource source = go.AddComponent<AudioSource>();
+        AudioSource source = go.GetComponent<AudioSource>();
         source.clip = clip;
         source.volume = volume;
         source.spatialBlend = 1f;
         source.outputAudioMixerGroup = EffectsGroup;
         source.Play();
 
-        Destroy(go, clip.length + 0.1f);
+        go.GetComponent<ReturnAfter>().Begin(clip.length + 0.1f);
+    }
+
+    static GameObject CreateSound()
+    {
+        var go = new GameObject("Som");
+        go.AddComponent<AudioSource>().playOnAwake = false;
+        go.AddComponent<ReturnAfter>();
+        return go;
     }
 
     void Awake()

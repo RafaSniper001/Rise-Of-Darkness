@@ -5,6 +5,21 @@ public class MainMenuController : MonoBehaviour
 {
     public string gameScene = "Scene 1";
 
+    // painel de créditos (montado pela ferramenta Tools > Etapa 3)
+    public GameObject creditsPanel;
+
+    public void ShowCredits()
+    {
+        if (creditsPanel != null)
+            creditsPanel.SetActive(true);
+    }
+
+    public void HideCredits()
+    {
+        if (creditsPanel != null)
+            creditsPanel.SetActive(false);
+    }
+
     public void StartGame()
     {
         GameSaveManager.ClearSave();

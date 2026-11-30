@@ -126,17 +126,15 @@ public class EnemtStatus : MonoBehaviour
             rend.enabled = false;
         }
 
-        // destrói após o som terminar
+        // desliga depois do som (em vez de destruir no meio do combate, o que gera engasgo)
         if (deathSound != null)
-        {
-            Destroy(
-                gameObject,
-                deathSound.length
-            );
-        }
+            Invoke(nameof(Remove), deathSound.length);
         else
-        {
-            Destroy(gameObject);
-        }
+            Remove();
+    }
+
+    void Remove()
+    {
+        gameObject.SetActive(false);
     }
 }

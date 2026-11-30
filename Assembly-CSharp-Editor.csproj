@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
   <!-- Generated file, do not modify, your changes will be overwritten (use AssetPostprocessor.OnGeneratedCSProject) -->
   <PropertyGroup>
     <BaseIntermediateOutputPath>Temp\obj\$(MSBuildProjectName)</BaseIntermediateOutputPath>
@@ -49,6 +49,7 @@
   <ItemGroup>
     <Compile Include="Assets\Scripts\Editor\UIStyle.cs" />
     <Compile Include="Assets\TutorialInfo\Scripts\Editor\ReadmeEditor.cs" />
+    <Compile Include="Assets\Scripts\Editor\Etapa3Setup.cs" />
     <Compile Include="Assets\Scripts\Editor\OcclusionSetup.cs" />
     <Compile Include="Assets\Scripts\Editor\CharacterVariantBuilder.cs" />
     <Compile Include="Assets\Scripts\Editor\ShipProps.cs" />

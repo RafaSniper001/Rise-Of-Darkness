@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
   <!-- Generated file, do not modify, your changes will be overwritten (use AssetPostprocessor.OnGeneratedCSProject) -->
   <PropertyGroup>
     <BaseIntermediateOutputPath>Temp\obj\$(MSBuildProjectName)</BaseIntermediateOutputPath>
@@ -60,7 +60,9 @@
     <Compile Include="Assets\Scripts\EnemyAnimator.cs" />
     <Compile Include="Assets\Scripts\BossSword.cs" />
     <Compile Include="Assets\Scripts\SabreLightFlicker.cs" />
+    <Compile Include="Assets\Scripts\Pool.cs" />
     <Compile Include="Assets\Scripts\BossAnimator.cs" />
+    <Compile Include="Assets\Scripts\PooledObject.cs" />
     <Compile Include="Assets\Scripts\GameSaveManager.cs" />
     <Compile Include="Assets\Scripts\PlayerPower.cs" />
     <Compile Include="Assets\Scripts\Chase.cs" />
@@ -68,6 +70,7 @@
     <Compile Include="Assets\Scripts\IntroLogo.cs" />
     <Compile Include="Assets\Scripts\SkyboxFollowObject.cs" />
     <Compile Include="Assets\Scripts\TrapShooter.cs" />
+    <Compile Include="Assets\Scripts\ReturnWhenStopped.cs" />
     <Compile Include="Assets\Scripts\ThirdPersonCamera.cs" />
     <Compile Include="Assets\Scripts\MovingTrap.cs" />
     <Compile Include="Assets\Scripts\BossChase.cs" />
@@ -89,6 +92,7 @@
     <Compile Include="Assets\Scripts\EnemySpawner.cs" />
     <Compile Include="Assets\Scripts\BossAttack.cs" />
     <Compile Include="Assets\Scripts\EnemyHealth.cs" />
+    <Compile Include="Assets\Scripts\ReturnAfter.cs" />
     <Compile Include="Assets\Scripts\GameManager.cs" />
     <Compile Include="Assets\Scripts\PlayerAnimator.cs" />
     <Compile Include="Assets\Scripts\Sword.cs" />

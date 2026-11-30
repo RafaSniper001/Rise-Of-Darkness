@@ -39,7 +39,7 @@ própria nave para vencer.
 | Botão esquerdo | Atacar com o sabre (2º clique: combo) |
 | Shift (segurar) | Correr usando stamina |
 | Espaço | Explosão de aura (com a aura carregada; interrompe o golpe) |
-| Esc | Pausar |
+| Esc | Pausar (continuar, reiniciar a sala, voltar ao menu ou sair) |
 
 ## Cenas
 
@@ -65,9 +65,14 @@ Trabalho avaliativo "Otimização de Projetos na Unity 6". Foram aplicadas e med
 - **Sombras das luzes do sabre desligadas** nos prefabs `Player` e `Enemy 4` (14 luzes pontuais).
   O brilho continua; só deixam de projetar sombra.
 - **Câmera** com Avoid Obstacles (Cinemachine), para não atravessar paredes.
+- **Object Pooling** (`Pool.cs`): tiros, destroços, explosões e sons são reaproveitados; os
+  inimigos das próximas salas são criados desligados no carregamento.
+- **Menos Update()** e consultas de física NonAlloc.
+- **LOD** nos robôs e em objetos de cenário mais detalhados.
 
 Resultado medido com o Stats e o Frame Debugger, antes e depois, na porta, nas fases 1 a 3 e na
 cena 2: de 52% a 88% menos batches e de 61% a 75% menos eventos de desenho por quadro.
+As medições do Unity Profiler (inclusive do Object Pooling) estão em `Docs/Profiler`.
 O relatório completo, com as capturas e a análise, está em
 [`Docs/Relatorio_Otimizacao_Rise_of_Darkness.pdf`](Docs/Relatorio_Otimizacao_Rise_of_Darkness.pdf).
 A análise de desempenho inicial está em

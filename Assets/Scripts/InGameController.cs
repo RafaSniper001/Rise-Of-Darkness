@@ -99,6 +99,32 @@ public class InGameController : MonoBehaviour
             "x";
     }
 
+    // botão Reiniciar: recarrega a cena na última sala salva (checkpoint)
+    public void Restart()
+    {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+
+        string scene = SceneManager.GetActiveScene().name;
+        GameSaveManager.ShouldLoadSavedGame =
+            GameSaveManager.HasSave() && GameSaveManager.GetSceneName(scene) == scene;
+
+        // limpa depois que a cena atual for descarregada: o player antigo ainda grava o
+        // estado dele ao ser destruído
+        SceneManager.sceneUnloaded += ClearStateAfterUnload;
+        SceneManager.LoadScene(scene);
+    }
+
+    static void ClearStateAfterUnload(Scene unloaded)
+    {
+        SceneManager.sceneUnloaded -= ClearStateAfterUnload;
+
+        if (GameManager.instance != null)
+        {
+            GameManager.instance.ClearPlayerState();
+        }
+    }
+
     // botão Sair do jogo do menu de pausa: fecha o jogo (no editor só registra)
     public void QuitGame()
     {

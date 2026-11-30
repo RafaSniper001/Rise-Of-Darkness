@@ -62,7 +62,20 @@ public class InGameHUD : MonoBehaviour
         }
     }
 
-    void Update()
+    int shownLives = -1;
+
+    void OnEnable()
+    {
+        // em vez de Update: 20 vezes por segundo bastam para as barras
+        InvokeRepeating(nameof(Refresh), 0.05f, 0.05f);
+    }
+
+    void OnDisable()
+    {
+        CancelInvoke();
+    }
+
+    void Refresh()
     {
         // atualiza vida do player
         if (healthSlider != null &&
@@ -99,11 +112,14 @@ public class InGameHUD : MonoBehaviour
 
         // atualiza texto das vidas
         if (livesText != null &&
-            playerHealth != null)
+            playerHealth != null &&
+            shownLives != playerHealth.GetLivesRemaining())
         {
+            // só monta o texto quando o número muda (não gera lixo de memória)
+            shownLives = playerHealth.GetLivesRemaining();
             livesText.text =
                 "Vidas: " +
-                playerHealth.GetLivesRemaining();
+                shownLives;
         }
     }
 }

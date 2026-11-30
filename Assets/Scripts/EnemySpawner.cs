@@ -35,7 +35,28 @@ public class EnemySpawner : MonoBehaviour
             }
         }
 
+        Prewarm(waveToSpawn);
         SpawnWave(waveToSpawn);
+    }
+
+    // Object Pooling dos inimigos: as ondas desta sala em diante são criadas desligadas no
+    // carregamento, para não haver engasgo quando a porta abre
+    System.Collections.Generic.Queue<GameObject>[] ready;
+
+    void Prewarm(int firstWave)
+    {
+        var holder = new GameObject("Inimigos prontos").transform;
+        holder.gameObject.SetActive(false);
+
+        ready = new System.Collections.Generic.Queue<GameObject>[waves.Length];
+
+        for (int w = Mathf.Max(0, firstWave); w < waves.Length; w++)
+        {
+            ready[w] = new System.Collections.Generic.Queue<GameObject>();
+
+            for (int i = 0; i < waves[w].enemyCount; i++)
+                ready[w].Enqueue(Instantiate(waves[w].enemyPrefab, holder));
+        }
     }
 
     public void SpawnWave(int waveIndex)
@@ -62,11 +83,7 @@ public class EnemySpawner : MonoBehaviour
             Vector3 randomPoint =
                 GetRandomPointOnTopOfBox(wave.spawnArea);
 
-            Instantiate(
-                wave.enemyPrefab,
-                randomPoint,
-                Quaternion.identity
-            );
+            Spawn(waveIndex, wave.enemyPrefab, randomPoint);
         }
 
         Debug.Log(
@@ -74,6 +91,22 @@ public class EnemySpawner : MonoBehaviour
             (waveIndex + 1) +
             " instanciada."
         );
+    }
+
+    void Spawn(int waveIndex, GameObject prefab, Vector3 position)
+    {
+        var queue = ready != null ? ready[waveIndex] : null;
+
+        if (queue == null || queue.Count == 0)
+        {
+            Instantiate(prefab, position, Quaternion.identity);
+            return;
+        }
+
+        // sai do grupo desligado já no lugar certo: Awake, OnEnable e Start rodam agora
+        GameObject enemy = queue.Dequeue();
+        enemy.transform.SetPositionAndRotation(position, Quaternion.identity);
+        enemy.transform.SetParent(null, true);
     }
 
     // raio livre em volta do ponto: nenhum objeto de cenário (Destructible) por perto

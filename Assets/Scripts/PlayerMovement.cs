@@ -157,20 +157,26 @@ public class PlayerMovement : MonoBehaviour
         );
     }
 
+    readonly Collider[] groundColliders = new Collider[16];
+    readonly RaycastHit[] groundHits = new RaycastHit[16];
+    CapsuleCollider groundCapsule;
+
     bool CheckGround()
     {
         if (groundCheck == null)
             return false;
 
-        Collider[] colliders =
-            Physics.OverlapSphere(
+        // NonAlloc: roda a cada passo da física sem gerar lixo de memória
+        int count =
+            Physics.OverlapSphereNonAlloc(
                 groundCheck.position,
-                groundCheckRadius
+                groundCheckRadius,
+                groundColliders
             );
 
-        foreach (Collider col in colliders)
+        for (int i = 0; i < count; i++)
         {
-            if (IsGround(col))
+            if (IsGround(groundColliders[i]))
                 return true;
         }
 
@@ -188,7 +194,10 @@ public class PlayerMovement : MonoBehaviour
     // groundCheck não alcança: lança a cápsula para baixo com uma folga
     bool CheckGroundOnSlope()
     {
-        CapsuleCollider capsule = GetComponent<CapsuleCollider>();
+        if (groundCapsule == null)
+            groundCapsule = GetComponent<CapsuleCollider>();
+
+        CapsuleCollider capsule = groundCapsule;
 
         if (capsule == null)
             return false;
@@ -200,17 +209,18 @@ public class PlayerMovement : MonoBehaviour
             capsule.height * scale * 0.5f - radius +
             slopeGroundTolerance * scale;
 
-        RaycastHit[] hits =
-            Physics.SphereCastAll(
+        int count =
+            Physics.SphereCastNonAlloc(
                 center,
                 radius,
                 Vector3.down,
+                groundHits,
                 distance
             );
 
-        foreach (RaycastHit hit in hits)
+        for (int i = 0; i < count; i++)
         {
-            if (hit.distance > 0f && IsGround(hit.collider))
+            if (groundHits[i].distance > 0f && IsGround(groundHits[i].collider))
                 return true;
         }
 

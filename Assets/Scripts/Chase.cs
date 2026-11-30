@@ -291,22 +291,28 @@ public class Chase : MonoBehaviour
         return playerHead != null && HasLineOfSight(eye, playerHead.position);
     }
 
+    static readonly RaycastHit[] sightHits = new RaycastHit[32];
+
     bool HasLineOfSight(Vector3 from, Vector3 to)
     {
         Vector3 direction = to - from;
-        RaycastHit[] hits = Physics.RaycastAll(from, direction.normalized, direction.magnitude + 0.5f, visionMask, QueryTriggerInteraction.Ignore);
-        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        // NonAlloc: reaproveita o mesmo vetor, sem gerar lixo de memória a cada checagem
+        int count = Physics.RaycastNonAlloc(from, direction.normalized, sightHits, direction.magnitude + 0.5f, visionMask, QueryTriggerInteraction.Ignore);
 
-        // o primeiro obstáculo que não é o próprio robô (corpo, arma) decide
-        foreach (RaycastHit hit in hits)
+        // o obstáculo mais perto que não é o próprio robô (corpo, arma) decide
+        float closest = float.MaxValue;
+        Transform first = null;
+
+        for (int i = 0; i < count; i++)
         {
-            if (hit.transform.IsChildOf(transform))
+            if (sightHits[i].distance >= closest || sightHits[i].transform.IsChildOf(transform))
                 continue;
 
-            return hit.transform.IsChildOf(player.transform);
+            closest = sightHits[i].distance;
+            first = sightHits[i].transform;
         }
 
-        return true;
+        return first == null || first.IsChildOf(player.transform);
     }
 
     Vector3 EyePosition()
@@ -515,6 +521,19 @@ public class Chase : MonoBehaviour
         if (bulletPrefab == null || firePoint == null)
             return;
 
+        // com o modelo animado, a bala sai no quadro certo da animação (Animation Event)
+        if (enemyAnimator != null)
+            enemyAnimator.PlayShoot(this);
+        else
+            FireBullet();
+    }
+
+    // chamado pelo EnemyAnimator no momento do disparo da animação
+    public void FireBullet()
+    {
+        if (!enabled || player == null || bulletPrefab == null || firePoint == null)
+            return;
+
         Vector3 spawnPosition = firePoint.position;
         Quaternion spawnRotation = firePoint.rotation;
 
@@ -531,14 +550,11 @@ public class Chase : MonoBehaviour
             spawnRotation = Quaternion.LookRotation(target - muzzle.position);
         }
 
-        Instantiate(
+        Pool.Get(
             bulletPrefab,
             spawnPosition,
             spawnRotation
         );
-
-        if (enemyAnimator != null)
-            enemyAnimator.PlayShoot();
 
         if (audioSource != null && shotSounds.Length > 0)
         {

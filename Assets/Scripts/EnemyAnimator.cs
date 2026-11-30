@@ -164,6 +164,9 @@ public class EnemyAnimator : MonoBehaviour
                 );
         }
 
+        if (pendingShot != null && Time.time >= shotDeadline)
+            ReleaseShot();
+
         UpdateWeapon(aiming);
         SnapToGround();
     }
@@ -210,14 +213,39 @@ public class EnemyAnimator : MonoBehaviour
             animator.SetFloat(speedParameter, speed, 0.1f, Time.deltaTime);
     }
 
-    // chamado pelo Chase no momento do disparo
-    public void PlayShoot()
+    // chamado pelo Chase quando decide atirar: começa a animação; a bala sai no Animation Event
+    public void PlayShoot(Chase shooter)
     {
-        recoil = 1f;
+        pendingShot = shooter;
+        shotDeadline = Time.time + maxShotDelay;
 
         if (animator != null)
             animator.SetTrigger(shootTrigger);
     }
+
+    // Animation Event "OnShotFrame" da animação de tiro (a mesma é usada na mira, por isso
+    // só vale no estado Shoot)
+    public void OnShotFrame(AnimationEvent shotEvent)
+    {
+        if (shotEvent.animatorStateInfo.IsName("Shoot"))
+            ReleaseShot();
+    }
+
+    void ReleaseShot()
+    {
+        if (pendingShot == null)
+            return;
+
+        Chase shooter = pendingShot;
+        pendingShot = null;
+        recoil = 1f;
+        shooter.FireBullet();
+    }
+
+    // se o evento não chegar (animação interrompida), o tiro sai assim mesmo
+    const float maxShotDelay = 0.3f;
+    Chase pendingShot;
+    float shotDeadline;
 
     // tronco e cabeça viram para o player
     // e as duas mãos seguram a arma em qualquer animação
