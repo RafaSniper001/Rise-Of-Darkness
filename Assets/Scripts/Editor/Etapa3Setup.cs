@@ -287,11 +287,10 @@ public static class Etapa3Setup
             "Rafael Araújo Nascimento: construção de assets\n\n" +
             "<color=#9FD8FF>Assets de terceiros</color>\n" +
             "Personagens e animações: Mixamo (Adobe)\n" +
-            "Modelos de cenário: Kenney (CC0)  •  Texturas de metal: ambientCG (CC0)\n" +
+            "Modelos de cenário: Kenney (CC0)  •  Texturas de metal e da caixa: ambientCG (CC0)\n" +
             "Fontes Orbitron e Rajdhani: Google Fonts (SIL OFL)\n" +
             "Efeitos sonoros: Freesound  •  Músicas: compostas pelo grupo no BeepBox\n" +
-            "Artes do menu e das telas e céu estrelado: geradas com ChatGPT\n" +
-            "Textura da caixa: Dreamstime\n\n" +
+            "Artes do menu e das telas e céu estrelado: geradas com ChatGPT\n\n" +
             "Projeto da Faculdade de Nova Serrana";
         Place(text.rectTransform, new Vector2(0f, 0f), new Vector2(1500f, 660f));
 

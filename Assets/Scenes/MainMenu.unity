@@ -392,10 +392,10 @@ MonoBehaviour:
     assets, programa\xE7\xE3o, IA, anima\xE7\xF5es, interface, \xE1udio e otimiza\xE7\xE3o\nRafael
     Ara\xFAjo Nascimento: constru\xE7\xE3o de assets\n\n<color=#9FD8FF>Assets de
     terceiros</color>\nPersonagens e anima\xE7\xF5es: Mixamo (Adobe)\nModelos de
-    cen\xE1rio: Kenney (CC0)  \u2022  Texturas de metal: ambientCG (CC0)\nFontes
+    cen\xE1rio: Kenney (CC0)  \u2022  Texturas de metal e da caixa: ambientCG (CC0)\nFontes
     Orbitron e Rajdhani: Google Fonts (SIL OFL)\nEfeitos sonoros: Freesound  \u2022 
     M\xFAsicas: compostas pelo grupo no BeepBox\nArtes do menu e das telas e c\xE9u
-    estrelado: geradas com ChatGPT\nTextura da caixa: Dreamstime\n\nProjeto da Faculdade
+    estrelado: geradas com ChatGPT\n\nProjeto da Faculdade
     de Nova Serrana"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 6f84f1a16913e3d499728b09523d8f52, type: 2}
