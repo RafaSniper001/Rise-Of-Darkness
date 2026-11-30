@@ -7,6 +7,13 @@ Jogo de ação em terceira pessoa feito na Unity (6000.3.3f1, URP) para a discip
 O documento de design completo está em
 [`GDD - Rise of Darkness - Atualizado v2 - Entrga Final - Jogos 1.docx`](GDD%20-%20Rise%20of%20Darkness%20-%20Atualizado%20v2%20-%20Entrga%20Final%20-%20Jogos%201.docx).
 
+## Trailer e download
+
+- **Trailer:** https://youtu.be/UceuLVl6xBM
+- **Baixar o jogo (Windows, grátis):** https://mateusartur27.itch.io/rise-of-darkness
+
+Música do trailer: 'Ambush' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
+
 ## Sobre o jogo
 
 Valek, um guerreiro das estrelas com um sabre de energia vermelho, invade uma nave inimiga e
