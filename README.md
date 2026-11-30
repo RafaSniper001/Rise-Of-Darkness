@@ -87,3 +87,5 @@ editor e não entram na build.
 - Kits de modelos Kenney (Space Station, Space Kit, Graveyard e Furniture), licença CC0.
 - Texturas de metal: ambientCG, licença CC0.
 - Fontes Orbitron e Rajdhani: Google Fonts, licença SIL Open Font License.
+- Efeitos sonoros: [Freesound](https://freesound.org), com a licença definida em cada som.
+- Músicas do jogo: compostas pelo grupo no [BeepBox](https://www.beepbox.co).
