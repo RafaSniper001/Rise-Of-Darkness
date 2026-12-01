@@ -11,6 +11,7 @@ O documento de design completo está em
 
 - **Trailer:** https://youtu.be/UceuLVl6xBM
 - **Baixar o jogo (Windows, grátis):** https://mateusartur27.itch.io/rise-of-darkness
+- **Arquivos do trailer e medições brutas do Profiler:** https://github.com/RafaSniper001/Rise-Of-Darkness/releases/tag/arquivos
 
 Música do trailer: 'Ambush' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au
 
