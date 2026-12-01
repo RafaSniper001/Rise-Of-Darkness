@@ -502,10 +502,11 @@ public static class PlayerRigSetup
         }
 
         // eventos de cada parte, em tempo relativo ao início dela;
-        // o sabre causa dano do início ao fim de cada parte
+        // o sabre só causa dano no movimento de corte (não na preparação nem na volta).
+        // Frações medidas na trajetória da ponta da lâmina neste clipe
         float len1 = splitTime - start1, len2 = full.length - splitTime;
-        var ev1 = new List<AnimationEvent> { Event("AttackStart", 0f), Event("AttackEnd", len1 * 0.99f) };
-        var ev2 = new List<AnimationEvent> { Event("AttackStart", 0f), Event("AttackEnd", len2 * 0.99f) };
+        var ev1 = new List<AnimationEvent> { Event("AttackStart", len1 * 0.45f), Event("AttackEnd", len1 * 0.73f) };
+        var ev2 = new List<AnimationEvent> { Event("AttackStart", len2 * 0.165f), Event("AttackEnd", len2 * 0.3f) };
         foreach (var s in swings)
         {
             bool first = s.start <= split;

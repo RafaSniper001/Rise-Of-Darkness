@@ -416,7 +416,7 @@ public class PlayerAnimator : MonoBehaviour
     }
 
     // fim do ataque ou do poder: volta a agir livremente
-    // (o dano do sabre só fecha no AttackEnd, no fim da animação do golpe)
+    // (o dano do sabre abre e fecha só no corte: AttackStart e AttackEnd)
     public void ActionEnd()
     {
         action = Action.None;

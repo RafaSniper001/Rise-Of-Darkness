@@ -21,7 +21,7 @@ a conquista sala a sala, eliminando os soldados Klonar, Verminox e Noctar. Depoi
 caixão da esposa, sai para a área externa, derrota o guerreiro fantasma Veyron e alcança a
 própria nave para vencer.
 
-- **Combate com sabre**, com combo de dois golpes.
+- **Combate com sabre**, com combo de dois golpes; o dano acontece só no corte da lâmina.
 - **Stamina** para correr.
 - **Aura**: carregada pelos acertos do sabre; aumenta vida, velocidade e dano e libera uma
   explosão que causa dano em área e empurra os inimigos.

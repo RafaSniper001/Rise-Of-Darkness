@@ -218,7 +218,7 @@ public class BossAnimator : MonoBehaviour
     public void AttackStart()
     {
         if (bossSword != null)
-            bossSword.OpenDamageWindow();
+            bossSword.OpenDamageWindow(action != Action.Attack2);
     }
 
     public void AttackEnd()
@@ -260,7 +260,7 @@ public class BossAnimator : MonoBehaviour
             bossAura.ReleasePower();
     }
 
-    // (o dano do sabre só fecha no AttackEnd, no fim da animação do golpe)
+    // (o dano do sabre abre e fecha só no corte: AttackStart e AttackEnd)
     public void ActionEnd()
     {
         action = Action.None;
