@@ -32,7 +32,12 @@ public class EnemyHealth : MonoBehaviour
         {
             currentHealth = 0f;
             StartCoroutine(Die());
+            return;
         }
+
+        HitReaction reaction = GetComponentInChildren<HitReaction>();
+        if (reaction != null)
+            reaction.Play();
     }
 
     IEnumerator Die()
@@ -40,6 +45,10 @@ public class EnemyHealth : MonoBehaviour
         isDead = true;
 
         float wait = 0f;
+
+        HitReaction reaction = GetComponentInChildren<HitReaction>();
+        if (reaction != null)
+            reaction.Cancel();
 
         // modelo animado: para de agir e toca a animação de morte
         BossAnimator bossAnimator =

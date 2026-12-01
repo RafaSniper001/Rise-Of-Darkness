@@ -28,6 +28,8 @@ própria nave para vencer.
 - **Progressão por fases**, com checkpoints salvos, 3 vidas e dificuldade ajustável na pausa.
 - **Inimigos com IA no NavMesh**: robôs com patrulha, visão por raycast, perseguição, tiro e
   busca; o boss com máquina de estados (Idle, Chase, Approach, Attack).
+- **Animações de dano** em todos os personagens (tranco e piscar vermelho, sem interromper a ação)
+  e **de morte** no jogador, no boss e nos robôs.
 - **Cenário destrutível**, armadilhas (lasers, laser móvel, torretas) e portas abertas por scanners.
 
 ## Controles

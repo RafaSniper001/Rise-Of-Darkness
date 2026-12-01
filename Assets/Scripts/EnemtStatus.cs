@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AI;
 
 // controla vida do inimigo
 public class EnemtStatus : MonoBehaviour
@@ -15,6 +16,7 @@ public class EnemtStatus : MonoBehaviour
     float baseLife;
     float currentLife;
     float previousMultiplier = 1f;
+    bool isDead;
 
     void Awake()
     {
@@ -73,6 +75,9 @@ public class EnemtStatus : MonoBehaviour
     // executa quando o inimigo leva dano
     public void GetHit(float damage)
     {
+        if (isDead)
+            return;
+
         // reduz vida
         life -= damage;
         currentLife = life;
@@ -81,12 +86,20 @@ public class EnemtStatus : MonoBehaviour
         if (life <= 0)
         {
             Die();
+            return;
         }
+
+        // reação ao golpe (não interrompe o movimento nem o tiro)
+        HitReaction reaction = GetComponentInChildren<HitReaction>();
+        if (reaction != null)
+            reaction.Play();
     }
 
     // executa a morte do inimigo
     void Die()
     {
+        isDead = true;
+
         // toca som de morte
         if (
             audioSource != null &&
@@ -117,22 +130,39 @@ public class EnemtStatus : MonoBehaviour
             col.enabled = false;
         }
 
-        // esconde todos os renderizadores
-        Renderer[] renderers =
-            GetComponentsInChildren<Renderer>();
+        // para onde está (sem o NavMeshAgent, não termina o caminho depois de morto)
+        NavMeshAgent agent = GetComponent<NavMeshAgent>();
+        if (agent != null)
+            agent.enabled = false;
 
-        foreach (Renderer rend in renderers)
+        float soundTime = deathSound != null ? deathSound.length : 0f;
+
+        // robô animado: cai no chão e só some depois da animação de morte
+        EnemyAnimator enemyAnimator = GetComponentInChildren<EnemyAnimator>();
+
+        if (enemyAnimator != null)
+        {
+            HitReaction reaction = enemyAnimator.GetComponent<HitReaction>();
+            if (reaction != null)
+                reaction.Cancel();
+
+            enemyAnimator.Die();
+            Invoke(nameof(Remove), Mathf.Max(enemyAnimator.deathDuration, soundTime));
+            return;
+        }
+
+        // sem modelo animado: esconde e desliga depois do som
+        foreach (Renderer rend in GetComponentsInChildren<Renderer>())
         {
             rend.enabled = false;
         }
 
-        // desliga depois do som (em vez de destruir no meio do combate, o que gera engasgo)
-        if (deathSound != null)
-            Invoke(nameof(Remove), deathSound.length);
+        // desliga em vez de destruir no meio do combate, o que gera engasgo
+        if (soundTime > 0f)
+            Invoke(nameof(Remove), soundTime);
         else
             Remove();
     }
-
     void Remove()
     {
         gameObject.SetActive(false);

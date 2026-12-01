@@ -64,6 +64,12 @@ public class EnemyAnimator : MonoBehaviour
     // folga além do alcance de tiro do Chase para já levantar a arma
     public float aimMargin = 1f;
 
+    [Header("Morte")]
+    // tempo até o robô sumir (preenchido pelo Setup Damage Animations)
+    public float deathDuration = 2.8f;
+
+    bool dead;
+    HitReaction hitReaction;
     NavMeshAgent agent;
     Chase chase;
     Transform player;
@@ -80,6 +86,7 @@ public class EnemyAnimator : MonoBehaviour
 
         agent = GetComponentInParent<NavMeshAgent>();
         chase = GetComponentInParent<Chase>();
+        hitReaction = GetComponent<HitReaction>();
         defaultVisualY = transform.localPosition.y;
     }
 
@@ -95,6 +102,12 @@ public class EnemyAnimator : MonoBehaviour
     {
         if (animator == null || agent == null)
             return;
+
+        if (dead)
+        {
+            SnapToGround();
+            return;
+        }
 
         // na patrulha a passada segue a velocidade pretendida (a mesma da perseguição), sem
         // ficar no passo lento enquanto acelera no começo de cada trecho
@@ -247,14 +260,37 @@ public class EnemyAnimator : MonoBehaviour
     Chase pendingShot;
     float shotDeadline;
 
+    // queda de corpo inteiro: sem mira, sem IK, e a arma vai junto com a mão do gatilho
+    public void Die()
+    {
+        if (animator == null)
+            return;
+
+        dead = true;
+        pendingShot = null;
+
+        animator.ResetTrigger(shootTrigger);
+        animator.SetBool(aimingParameter, false);
+        animator.SetBool("Dead", true);
+        animator.SetLayerWeight(animator.GetLayerIndex("UpperBody"), 0f);
+
+        if (weapon != null && animator.isHuman)
+            weapon.SetParent(animator.GetBoneTransform(HumanBodyBones.LeftHand), true);
+    }
+
     // tronco e cabeça viram para o player
     // e as duas mãos seguram a arma em qualquer animação
     void OnAnimatorIK(int layerIndex)
     {
+        if (dead)
+            return;
+
         if (player != null && lookWeight > 0f)
         {
             animator.SetLookAtPosition(player.position + Vector3.up);
-            animator.SetLookAtWeight(lookWeight, aimBodyWeight, 1f, 0f, 0.5f);
+            // no tranco do dano o olhar solta um pouco, senão o IK desfaz a animação
+            float hit = hitReaction != null ? hitReaction.Strength : 0f;
+            animator.SetLookAtWeight(lookWeight * (1f - hit), aimBodyWeight, 1f, 0f, 0.5f);
         }
 
         if (weapon == null)
@@ -289,7 +325,7 @@ public class EnemyAnimator : MonoBehaviour
     // mãos giradas para segurar a arma (depois da animação e do IK)
     public void ApplyHandRotations()
     {
-        if (weapon == null || animator == null)
+        if (dead || weapon == null || animator == null)
             return;
 
         if (leftHandGrip != null)

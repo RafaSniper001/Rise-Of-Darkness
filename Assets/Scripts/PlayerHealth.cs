@@ -121,7 +121,12 @@ public class PlayerHealth : MonoBehaviour
         if (currentHealth <= 0f)
         {
             KillPlayer();
+            return;
         }
+
+        HitReaction reaction = GetComponentInChildren<HitReaction>();
+        if (reaction != null)
+            reaction.Play();
     }
 
     // cápsulas de cura dos objetos quebrados
@@ -150,6 +155,10 @@ public class PlayerHealth : MonoBehaviour
         deathCount++;
 
         LockPlayer();
+
+        HitReaction reaction = GetComponentInChildren<HitReaction>();
+        if (reaction != null)
+            reaction.Cancel();
 
         PlayerAnimator playerAnimator =
             GetComponentInChildren<PlayerAnimator>();

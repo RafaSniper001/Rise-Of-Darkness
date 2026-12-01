@@ -55630,6 +55630,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6008908754687870645, guid: 0bb77e4835d9dca4dab7856f133d49c2, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4362032923972302675}
+    - targetCorrespondingSourceObject: {fileID: 6008908754687870645, guid: 0bb77e4835d9dca4dab7856f133d49c2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7495213791393579147}
   m_SourcePrefab: {fileID: 100100000, guid: 0bb77e4835d9dca4dab7856f133d49c2, type: 3}
 --- !u!4 &533040810505474407 stripped
 Transform:
@@ -55692,6 +55695,22 @@ MonoBehaviour:
   deathDuration: 2.6000001
   powerRiseSpeed: 2.5
   powerSpeed: 1.5
+--- !u!114 &7495213791393579147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 877759269121248221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4635b63c1a7ea454d86a75bfca48d178, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitReaction
+  animator: {fileID: 5874260853545159453}
+  flashMaterial: {fileID: 2100000, guid: 8a06a57bfd5c3a644acb030aa292f763, type: 2}
+  flashTime: 0.09
+  cooldown: 0.45
 --- !u!4 &1826957850306513220 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5050553570747810860, guid: 0bb77e4835d9dca4dab7856f133d49c2, type: 3}

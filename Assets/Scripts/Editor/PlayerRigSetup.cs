@@ -717,6 +717,9 @@ public static class PlayerRigSetup
         Back(attack2, empty, 0.9f);
         Trigger(empty, power, "Power");
         Back(power, empty, 0.9f);
+
+        // reação ao dano (DamageAnimSetup)
+        DamageAnimSetup.AddHitLayer(c);
     }
 
     static void Trigger(AnimatorState from, AnimatorState to, string trigger)

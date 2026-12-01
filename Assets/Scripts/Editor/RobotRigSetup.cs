@@ -288,6 +288,10 @@ public static class RobotRigSetup
         backToEmpty.hasExitTime = true;
         backToEmpty.exitTime = 0.85f;
         backToEmpty.duration = 0.3f;
+
+        // dano e morte (DamageAnimSetup)
+        DamageAnimSetup.AddHitLayer(c);
+        DamageAnimSetup.AddRobotDeath(c);
     }
 
     // ---------- prefabs ----------
