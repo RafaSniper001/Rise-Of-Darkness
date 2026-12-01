@@ -45,14 +45,11 @@ public class BossSword : MonoBehaviour
         }
     }
 
-    // newAttack = false no 2º corte do ataque duplo: ele só causa dano se o 1º errou,
-    // então cada ataque do boss tira vida no máximo uma vez
-    public void OpenDamageWindow(bool newAttack = true)
+    // chamado em cada corte: no ataque duplo os dois golpes causam dano
+    public void OpenDamageWindow()
     {
         canDamage = true;
-
-        if (newAttack)
-            alreadyHit = false;
+        alreadyHit = false;
     }
 
     public void CloseDamageWindow()

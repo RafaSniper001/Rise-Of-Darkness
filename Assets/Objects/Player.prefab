@@ -55758,7 +55758,7 @@ MonoBehaviour:
   animator: {fileID: 5847781793471538852}
   flashMaterial: {fileID: 2100000, guid: 8a06a57bfd5c3a644acb030aa292f763, type: 2}
   flashTime: 0.09
-  cooldown: 0.45
+  cooldown: 0.25
 --- !u!4 &1871324729906128125 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5050553570747810860, guid: 0bb77e4835d9dca4dab7856f133d49c2, type: 3}

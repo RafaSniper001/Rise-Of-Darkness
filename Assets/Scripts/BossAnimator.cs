@@ -170,8 +170,7 @@ public class BossAnimator : MonoBehaviour
     }
 
     // primeira parte do ataque; às vezes emenda a segunda (ataque duplo).
-    // O BossAttack não ataca de novo enquanto o duplo não termina,
-    // então o dano por segundo continua o mesmo de antes
+    // (os dois golpes causam dano). O BossAttack não ataca de novo enquanto o duplo não termina
     public bool RequestAttack()
     {
         if (animator == null || action != Action.None)
@@ -218,7 +217,7 @@ public class BossAnimator : MonoBehaviour
     public void AttackStart()
     {
         if (bossSword != null)
-            bossSword.OpenDamageWindow(action != Action.Attack2);
+            bossSword.OpenDamageWindow();
     }
 
     public void AttackEnd()

@@ -12,8 +12,9 @@ public class HitReaction : MonoBehaviour
     // material do piscar (preenchido por Tools > Characters > Setup Damage Animations)
     public Material flashMaterial;
     public float flashTime = 0.09f;
-    // intervalo mínimo entre duas reações (dano contínuo não fica piscando sem parar)
-    public float cooldown = 0.45f;
+    // intervalo mínimo entre duas reações (dano contínuo não fica piscando sem parar);
+    // menor que o tempo entre os dois golpes do combo, para os dois aparecerem
+    public float cooldown = 0.25f;
 
     Renderer[] bodies;
     Material[][] originals;
